@@ -10,14 +10,14 @@ interface FormData {
   [key: string]: unknown;
 }
 
-function generateEmailHtml(formName: string, data: FormData, metadata: { timestamp: string; ipAddress: string; userAgent: string }): string {
+function generateEmailHtml(formName: string, data: FormData): string {
   const dataRows = Object.entries(data)
     .map(([key, value]) => `
       <tr>
-        <td style="padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-weight: 500; color: #374151; background-color: #f9fafb; width: 200px; vertical-align: top;">
+        <td style="padding: 16px 20px; border-bottom: 1px solid #f1f5f9; font-weight: 600; color: #475569; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 160px; vertical-align: top;">
           ${escapeHtml(key)}
         </td>
-        <td style="padding: 12px 16px; border-bottom: 1px solid #e5e7eb; color: #111827;">
+        <td style="padding: 16px 20px; border-bottom: 1px solid #f1f5f9; color: #0f172a; font-size: 15px;">
           ${escapeHtml(String(value ?? ""))}
         </td>
       </tr>
@@ -30,38 +30,44 @@ function generateEmailHtml(formName: string, data: FormData, metadata: { timesta
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f3f4f6;">
-  <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-    <div style="background-color: #ffffff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); overflow: hidden;">
+<body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f8fafc;">
+  <div style="max-width: 560px; margin: 0 auto; padding: 48px 24px;">
+    
+    <!-- Main Card -->
+    <div style="background-color: #ffffff; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05); overflow: hidden; border: 1px solid #e2e8f0;">
+      
       <!-- Header -->
-      <div style="background-color: #4f46e5; padding: 24px 32px;">
-        <h1 style="margin: 0; color: #ffffff; font-size: 20px; font-weight: 600;">
-          📬 New Submission
+      <div style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); padding: 32px; text-align: center;">
+        <div style="width: 56px; height: 56px; background-color: rgba(255,255,255,0.2); border-radius: 12px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
+          <span style="font-size: 28px;">📬</span>
+        </div>
+        <h1 style="margin: 0; color: #ffffff; font-size: 22px; font-weight: 700; letter-spacing: -0.3px;">
+          New Submission
         </h1>
-        <p style="margin: 8px 0 0; color: #c7d2fe; font-size: 14px;">
+        <p style="margin: 8px 0 0; color: rgba(255,255,255,0.85); font-size: 14px; font-weight: 500;">
           ${escapeHtml(formName)}
         </p>
       </div>
       
       <!-- Data Table -->
-      <div style="padding: 0;">
+      <div style="padding: 8px 0;">
         <table style="width: 100%; border-collapse: collapse;">
           ${dataRows}
         </table>
       </div>
       
-      <!-- Footer with Metadata -->
-      <div style="background-color: #f9fafb; padding: 16px 24px; border-top: 1px solid #e5e7eb;">
-        <p style="margin: 0; font-size: 12px; color: #6b7280;">
-          <strong>Submitted:</strong> ${metadata.timestamp}<br>
-          <strong>IP Address:</strong> ${metadata.ipAddress}<br>
-          <strong>User Agent:</strong> ${metadata.userAgent}
+      <!-- Branding Footer -->
+      <div style="padding: 28px 24px; border-top: 1px solid #f1f5f9; text-align: center;">
+        <p style="margin: 0; font-size: 24px; font-weight: 700; color: #0f172a; letter-spacing: -0.5px; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+          Name: Daniyal Form
         </p>
       </div>
     </div>
     
-    <p style="text-align: center; margin-top: 24px; font-size: 12px; color: #9ca3af;">
+    <!-- Footer Text -->
+    <p style="text-align: center; margin-top: 28px; font-size: 12px; color: #94a3b8; font-weight: 500;">
       Powered by FormVault Engine
     </p>
   </div>
@@ -253,11 +259,7 @@ Deno.serve(async (req) => {
       const gmailPass = Deno.env.get("GMAIL_PASS");
 
       if (gmailUser && gmailPass) {
-        const emailHtml = generateEmailHtml(form.name, formData, {
-          timestamp: new Date(timestamp).toLocaleString(),
-          ipAddress,
-          userAgent,
-        });
+        const emailHtml = generateEmailHtml(form.name, formData);
 
         // Send to all recipients
         for (const email of recipientEmails) {
