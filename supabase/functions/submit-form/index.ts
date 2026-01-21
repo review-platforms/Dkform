@@ -14,10 +14,10 @@ function generateEmailHtml(formName: string, data: FormData): string {
   const dataRows = Object.entries(data)
     .map(([key, value]) => `
       <tr>
-        <td style="padding: 16px 20px; border-bottom: 1px solid #f1f5f9; font-weight: 600; color: #475569; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 160px; vertical-align: top;">
+        <td style="padding: 18px 24px; border-bottom: 1px solid #E5E7EB; font-weight: 500; color: #6B7280; font-size: 13px; width: 140px; vertical-align: top; font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
           ${escapeHtml(key)}
         </td>
-        <td style="padding: 16px 20px; border-bottom: 1px solid #f1f5f9; color: #0f172a; font-size: 15px;">
+        <td style="padding: 18px 24px; border-bottom: 1px solid #E5E7EB; color: #111827; font-size: 15px; font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
           ${escapeHtml(String(value ?? ""))}
         </td>
       </tr>
@@ -32,42 +32,39 @@ function generateEmailHtml(formName: string, data: FormData): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f8fafc;">
-  <div style="max-width: 560px; margin: 0 auto; padding: 48px 24px;">
+<body style="margin: 0; padding: 0; font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #F9FAFB;">
+  <div style="max-width: 580px; margin: 0 auto; padding: 40px 20px;">
     
-    <!-- Main Card -->
-    <div style="background-color: #ffffff; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05); overflow: hidden; border: 1px solid #e2e8f0;">
+    <!-- Floating Card -->
+    <div style="background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); overflow: hidden;">
       
-      <!-- Header -->
-      <div style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); padding: 32px; text-align: center;">
-        <div style="width: 56px; height: 56px; background-color: rgba(255,255,255,0.2); border-radius: 12px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
-          <span style="font-size: 28px;">📬</span>
-        </div>
-        <h1 style="margin: 0; color: #ffffff; font-size: 22px; font-weight: 700; letter-spacing: -0.3px;">
+      <!-- Vibrant Header Bar -->
+      <div style="background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%); padding: 28px 32px; text-align: center;">
+        <h1 style="margin: 0; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
           New Submission
         </h1>
-        <p style="margin: 8px 0 0; color: rgba(255,255,255,0.85); font-size: 14px; font-weight: 500;">
+        <p style="margin: 6px 0 0; color: rgba(255,255,255,0.9); font-size: 14px; font-weight: 500; font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
           ${escapeHtml(formName)}
         </p>
       </div>
       
-      <!-- Data Table -->
-      <div style="padding: 8px 0;">
+      <!-- Clean Data Rows -->
+      <div style="padding: 0;">
         <table style="width: 100%; border-collapse: collapse;">
           ${dataRows}
         </table>
       </div>
       
-      <!-- Branding Footer -->
-      <div style="padding: 28px 24px; border-top: 1px solid #f1f5f9; text-align: center;">
-        <p style="margin: 0; font-size: 24px; font-weight: 700; color: #0f172a; letter-spacing: -0.5px; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+      <!-- Custom Branding -->
+      <div style="padding: 32px 24px; text-align: center; border-top: 1px solid #E5E7EB;">
+        <p style="margin: 0; font-size: 22px; font-weight: 700; color: #4338CA; letter-spacing: -0.4px; font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
           Name: Daniyal Form
         </p>
       </div>
     </div>
     
-    <!-- Footer Text -->
-    <p style="text-align: center; margin-top: 28px; font-size: 12px; color: #94a3b8; font-weight: 500;">
+    <!-- Footer -->
+    <p style="text-align: center; margin-top: 24px; font-size: 11px; color: #9CA3AF; font-weight: 400; font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
       Powered by FormVault Engine
     </p>
   </div>
