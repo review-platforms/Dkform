@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,15 @@ export function CreateFormDialog({ open, onOpenChange, onCreateForm, initialData
   const [name, setName] = useState(initialData?.name || "");
   const [description, setDescription] = useState(initialData?.description || "");
   const [emails, setEmails] = useState<string[]>(initialData?.recipientEmails || [""]);
+
+  // Sync state when initialData changes (fixes bug where editing different forms showed stale data)
+  useEffect(() => {
+    if (open) {
+      setName(initialData?.name || "");
+      setDescription(initialData?.description || "");
+      setEmails(initialData?.recipientEmails?.length ? initialData.recipientEmails : [""]);
+    }
+  }, [open, initialData]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
