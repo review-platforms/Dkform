@@ -119,12 +119,30 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (m) => map[m]);
 }
 
+function generateUniqueId(): string {
+  const timestamp = Date.now().toString(36);
+  const random = Math.random().toString(36).substring(2, 8);
+  return `${timestamp}-${random}`.toUpperCase();
+}
+
+function getFirstFieldValue(data: FormData): string {
+  const entries = Object.entries(data);
+  if (entries.length > 0) {
+    const [, value] = entries[0];
+    const strValue = String(value ?? "").trim();
+    // Truncate if too long
+    return strValue.length > 30 ? strValue.substring(0, 30) + "..." : strValue;
+  }
+  return "Submission";
+}
+
 async function sendEmail(
   to: string,
   subject: string,
   html: string,
   gmailUser: string,
-  gmailPass: string
+  gmailPass: string,
+  messageId: string
 ): Promise<boolean> {
   // Use raw SMTP over TCP for Deno
   const encoder = new TextEncoder();
@@ -183,12 +201,12 @@ async function sendEmail(
     await write("DATA");
     await read();
     
-    // Email content
-    const boundary = "boundary_" + Date.now();
+    // Email content with unique Message-ID to prevent threading
     const emailContent = [
       `From: "FormVault" <${gmailUser}>`,
       `To: ${to}`,
       `Subject: ${subject}`,
+      `Message-ID: <${messageId}@formvault.app>`,
       `MIME-Version: 1.0`,
       `Content-Type: text/html; charset=utf-8`,
       ``,
@@ -292,19 +310,28 @@ Deno.serve(async (req) => {
 
       if (gmailUser && gmailPass) {
         const emailHtml = generateEmailHtml(form.name, formData);
+        
+        // Generate unique subject line with first field value and unique ID
+        const firstFieldValue = getFirstFieldValue(formData);
+        const uniqueId = generateUniqueId();
+        const uniqueSubject = `New Submission: ${firstFieldValue} - ID: ${uniqueId}`;
 
         // Send to all recipients
         for (const email of recipientEmails) {
           try {
+            // Generate unique Message-ID for each email to prevent threading
+            const messageId = `${Date.now()}-${Math.random().toString(36).substring(2, 12)}`;
+            
             const success = await sendEmail(
               email,
-              `New submission: ${form.name}`,
+              uniqueSubject,
               emailHtml,
               gmailUser,
-              gmailPass
+              gmailPass,
+              messageId
             );
             if (success) {
-              console.log(`Email sent to ${email}`);
+              console.log(`Email sent to ${email} with subject: ${uniqueSubject}`);
             } else {
               console.error(`Failed to send email to ${email}`);
             }
