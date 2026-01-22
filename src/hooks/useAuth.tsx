@@ -8,8 +8,8 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-const VALID_USERNAME = "Daniyal";
-const VALID_PASSWORD = "Formuse";
+const VALID_USERNAME = "daniyal";
+const VALID_PASSWORD = "useall";
 const SESSION_KEY = "formvault_auth";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
