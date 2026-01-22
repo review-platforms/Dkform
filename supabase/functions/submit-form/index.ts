@@ -119,21 +119,14 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (m) => map[m]);
 }
 
-function generateUniqueId(): string {
-  const timestamp = Date.now().toString(36);
-  const random = Math.random().toString(36).substring(2, 8);
-  return `${timestamp}-${random}`.toUpperCase();
-}
-
-function getFirstFieldValue(data: FormData): string {
-  const entries = Object.entries(data);
-  if (entries.length > 0) {
-    const [, value] = entries[0];
-    const strValue = String(value ?? "").trim();
-    // Truncate if too long
-    return strValue.length > 30 ? strValue.substring(0, 30) + "..." : strValue;
+function generateShortId(): string {
+  // Generate a 4-character alphanumeric ID
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let id = "";
+  for (let i = 0; i < 4; i++) {
+    id += chars.charAt(Math.floor(Math.random() * chars.length));
   }
-  return "Submission";
+  return id;
 }
 
 async function sendEmail(
@@ -311,10 +304,9 @@ Deno.serve(async (req) => {
       if (gmailUser && gmailPass) {
         const emailHtml = generateEmailHtml(form.name, formData);
         
-        // Generate unique subject line with first field value and unique ID
-        const firstFieldValue = getFirstFieldValue(formData);
-        const uniqueId = generateUniqueId();
-        const uniqueSubject = `New Submission: ${firstFieldValue} - ID: ${uniqueId}`;
+        // Generate clean subject line: [Form Name] - New Submission (#ShortID)
+        const shortId = generateShortId();
+        const uniqueSubject = `${form.name} - New Submission (#${shortId})`;
 
         // Send to all recipients
         for (const email of recipientEmails) {
