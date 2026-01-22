@@ -129,15 +129,48 @@ function generateShortId(): string {
   return id;
 }
 
-async function sendEmail(
+interface SmtpAccount {
+  user: string;
+  pass: string;
+}
+
+function getSmtpAccounts(): SmtpAccount[] {
+  const accounts: SmtpAccount[] = [];
+  
+  // Account 1
+  const user1 = Deno.env.get("GMAIL_USER");
+  const pass1 = Deno.env.get("GMAIL_PASS");
+  if (user1 && pass1) accounts.push({ user: user1, pass: pass1 });
+  
+  // Account 2
+  const user2 = Deno.env.get("GMAIL_USER_2");
+  const pass2 = Deno.env.get("GMAIL_PASS_2");
+  if (user2 && pass2) accounts.push({ user: user2, pass: pass2 });
+  
+  // Account 3
+  const user3 = Deno.env.get("GMAIL_USER_3");
+  const pass3 = Deno.env.get("GMAIL_PASS_3");
+  if (user3 && pass3) accounts.push({ user: user3, pass: pass3 });
+  
+  return accounts;
+}
+
+function shuffleArray<T>(array: T[]): T[] {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+async function sendEmailWithAccount(
   to: string,
   subject: string,
   html: string,
-  gmailUser: string,
-  gmailPass: string,
+  account: SmtpAccount,
   messageId: string
 ): Promise<boolean> {
-  // Use raw SMTP over TCP for Deno
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   
@@ -169,21 +202,21 @@ async function sendEmail(
     await read();
     
     // Username (base64)
-    await write(btoa(gmailUser));
+    await write(btoa(account.user));
     await read();
     
     // Password (base64)
-    await write(btoa(gmailPass));
+    await write(btoa(account.pass));
     const authResponse = await read();
     
     if (!authResponse.includes("235")) {
-      console.error("SMTP auth failed:", authResponse);
+      console.error(`SMTP auth failed for ${account.user}:`, authResponse);
       conn.close();
       return false;
     }
     
     // MAIL FROM
-    await write(`MAIL FROM:<${gmailUser}>`);
+    await write(`MAIL FROM:<${account.user}>`);
     await read();
     
     // RCPT TO
@@ -196,7 +229,7 @@ async function sendEmail(
     
     // Email content with unique Message-ID to prevent threading
     const emailContent = [
-      `From: "FormVault" <${gmailUser}>`,
+      `From: "FormVault" <${account.user}>`,
       `To: ${to}`,
       `Subject: ${subject}`,
       `Message-ID: <${messageId}@formvault.app>`,
@@ -216,9 +249,41 @@ async function sendEmail(
     conn.close();
     return true;
   } catch (error) {
-    console.error("SMTP error:", error);
+    console.error(`SMTP error for ${account.user}:`, error);
     return false;
   }
+}
+
+async function sendEmailWithRotation(
+  to: string,
+  subject: string,
+  html: string,
+  messageId: string
+): Promise<{ success: boolean; usedAccount?: string }> {
+  const accounts = getSmtpAccounts();
+  
+  if (accounts.length === 0) {
+    console.error("No SMTP accounts configured");
+    return { success: false };
+  }
+  
+  // Shuffle accounts for random rotation
+  const shuffledAccounts = shuffleArray(accounts);
+  
+  // Try each account until one succeeds
+  for (const account of shuffledAccounts) {
+    console.log(`Attempting to send email via ${account.user}...`);
+    const success = await sendEmailWithAccount(to, subject, html, account, messageId);
+    
+    if (success) {
+      return { success: true, usedAccount: account.user };
+    }
+    
+    console.log(`Failed with ${account.user}, trying next account...`);
+  }
+  
+  console.error("All SMTP accounts failed");
+  return { success: false };
 }
 
 Deno.serve(async (req) => {
@@ -294,42 +359,36 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Send emails to all recipients
+    // Send emails to all recipients using SMTP rotation
     const recipientEmails = form.recipient_emails as string[];
     
     if (recipientEmails && recipientEmails.length > 0) {
-      const gmailUser = Deno.env.get("GMAIL_USER");
-      const gmailPass = Deno.env.get("GMAIL_PASS");
+      const emailHtml = generateEmailHtml(form.name, formData);
+      
+      // Generate clean subject line: [Form Name] - New Submission (#ShortID)
+      const shortId = generateShortId();
+      const uniqueSubject = `${form.name} - New Submission (#${shortId})`;
 
-      if (gmailUser && gmailPass) {
-        const emailHtml = generateEmailHtml(form.name, formData);
-        
-        // Generate clean subject line: [Form Name] - New Submission (#ShortID)
-        const shortId = generateShortId();
-        const uniqueSubject = `${form.name} - New Submission (#${shortId})`;
-
-        // Send to all recipients
-        for (const email of recipientEmails) {
-          try {
-            // Generate unique Message-ID for each email to prevent threading
-            const messageId = `${Date.now()}-${Math.random().toString(36).substring(2, 12)}`;
-            
-            const success = await sendEmail(
-              email,
-              uniqueSubject,
-              emailHtml,
-              gmailUser,
-              gmailPass,
-              messageId
-            );
-            if (success) {
-              console.log(`Email sent to ${email} with subject: ${uniqueSubject}`);
-            } else {
-              console.error(`Failed to send email to ${email}`);
-            }
-          } catch (emailError) {
-            console.error(`Failed to send email to ${email}:`, emailError);
+      // Send to all recipients with SMTP rotation
+      for (const email of recipientEmails) {
+        try {
+          // Generate unique Message-ID for each email to prevent threading
+          const messageId = `${Date.now()}-${Math.random().toString(36).substring(2, 12)}`;
+          
+          const result = await sendEmailWithRotation(
+            email,
+            uniqueSubject,
+            emailHtml,
+            messageId
+          );
+          
+          if (result.success) {
+            console.log(`Email sent to ${email} via ${result.usedAccount} with subject: ${uniqueSubject}`);
+          } else {
+            console.error(`Failed to send email to ${email} (all SMTP accounts failed)`);
           }
+        } catch (emailError) {
+          console.error(`Failed to send email to ${email}:`, emailError);
         }
       }
     }
