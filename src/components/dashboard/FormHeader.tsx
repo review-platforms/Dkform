@@ -18,8 +18,8 @@ interface FormHeaderProps {
 }
 
 export function FormHeader({ form, submissionCount, onTestSubmission, onEditForm, onDeleteForm }: FormHeaderProps) {
-  // Use the short proxy URL for cleaner display
-  const endpointUrl = `https://backenddaniyal.lovable.app/api/submit?id=${form.id}`;
+  // Ultra-short submission URL
+  const endpointUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/s/${form.id}`;
 
   const copyEndpoint = () => {
     navigator.clipboard.writeText(endpointUrl);
