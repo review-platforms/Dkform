@@ -1,4 +1,4 @@
-// Proxy function for short API URLs
+// Ultra-short proxy for form submissions: /s/FORM_ID
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,7 +7,6 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
-  // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -20,29 +19,27 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Get form ID from query params (support both 'id' and 'formId')
     const url = new URL(req.url);
-    const formId = url.searchParams.get("id") || url.searchParams.get("formId");
+    // Support both /s/FORM_ID path and ?id=FORM_ID query
+    const pathParts = url.pathname.split("/").filter(Boolean);
+    const formId = pathParts[pathParts.length - 1] !== "s" 
+      ? pathParts[pathParts.length - 1] 
+      : url.searchParams.get("id") || url.searchParams.get("formId");
 
     if (!formId) {
       return new Response(
-        JSON.stringify({ error: "Missing form ID. Use ?id=YOUR_FORM_ID" }),
+        JSON.stringify({ error: "Missing form ID" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Get the request body
     const body = await req.text();
-
-    // Forward to the main submit-form function
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const targetUrl = `${supabaseUrl}/functions/v1/submit-form?formId=${formId}`;
 
     const response = await fetch(targetUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: body,
     });
 
