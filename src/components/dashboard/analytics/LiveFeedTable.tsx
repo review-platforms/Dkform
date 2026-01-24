@@ -1,40 +1,13 @@
+import { useState } from "react";
 import { format } from "date-fns";
 import { GlobalSubmission } from "@/hooks/useGlobalSubmissions";
-import { Inbox, Sparkles } from "lucide-react";
-
-function StatusBadge({ status }: { status: GlobalSubmission["status"] }) {
-  const colors = {
-    success: {
-      ping: "bg-emerald-400",
-      dot: "bg-emerald-500",
-      text: "text-emerald-600 dark:text-emerald-400",
-    },
-    pending: {
-      ping: "bg-amber-400",
-      dot: "bg-amber-500",
-      text: "text-amber-600 dark:text-amber-400",
-    },
-    failed: {
-      ping: "bg-red-400",
-      dot: "bg-red-500",
-      text: "text-red-600 dark:text-red-400",
-    },
-  };
-
-  const colorSet = colors[status];
-
-  return (
-    <div className="flex items-center gap-2">
-      <span className="relative flex h-2.5 w-2.5">
-        <span className={`absolute inline-flex h-full w-full animate-ping rounded-full ${colorSet.ping} opacity-75`} />
-        <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${colorSet.dot}`} />
-      </span>
-      <span className={`text-xs font-medium ${colorSet.text}`}>
-        {status.charAt(0).toUpperCase() + status.slice(1)}
-      </span>
-    </div>
-  );
-}
+import { Inbox, Sparkles, X } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 function EmptyState() {
   return (
@@ -59,91 +32,136 @@ function EmptyState() {
   );
 }
 
+interface SubmissionModalProps {
+  submission: GlobalSubmission | null;
+  open: boolean;
+  onClose: () => void;
+}
+
+function SubmissionModal({ submission, open, onClose }: SubmissionModalProps) {
+  if (!submission) return null;
+
+  const dataEntries = Object.entries(submission.data || {}).filter(
+    ([key]) => !key.startsWith("_") && key !== "formId"
+  );
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-lg p-0 overflow-hidden border-border bg-card">
+        <DialogHeader className="px-8 pt-8 pb-6 bg-gradient-to-br from-primary/5 to-muted/50 border-b border-border">
+          <DialogTitle className="text-2xl font-semibold tracking-tight text-foreground">
+            {submission.formName}
+          </DialogTitle>
+          <p className="text-sm text-muted-foreground mt-1">
+            Submitted {format(new Date(submission.timestamp), "MMMM d, yyyy 'at' HH:mm")}
+          </p>
+        </DialogHeader>
+
+        <div className="px-8 py-6 space-y-5 max-h-[400px] overflow-y-auto">
+          {dataEntries.length > 0 ? (
+            dataEntries.map(([key, value]) => (
+              <div key={key} className="space-y-1.5">
+                <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  {key.replace(/_/g, " ").replace(/([A-Z])/g, " $1").trim()}
+                </label>
+                <p className="text-base font-medium text-foreground leading-relaxed break-words">
+                  {String(value) || "—"}
+                </p>
+              </div>
+            ))
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              No submission data available.
+            </p>
+          )}
+        </div>
+
+        <div className="px-8 py-5 bg-muted/30 border-t border-border">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>Form ID: <code className="font-mono text-primary">{submission.formId.slice(0, 8)}...</code></span>
+            <span>Recipient: {submission.recipient}</span>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 interface LiveFeedTableProps {
   submissions: GlobalSubmission[];
 }
 
 export function LiveFeedTable({ submissions }: LiveFeedTableProps) {
+  const [selectedSubmission, setSelectedSubmission] = useState<GlobalSubmission | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const handleRowClick = (submission: GlobalSubmission) => {
+    setSelectedSubmission(submission);
+    setModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setSelectedSubmission(null);
+  };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card/50 backdrop-blur-xl shadow-xl shadow-black/5 dark:shadow-black/20">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-border px-6 py-5 bg-gradient-to-r from-card to-muted/20">
-        <div className="flex items-center gap-3">
-          <div className="relative flex h-3 w-3">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500" />
+    <>
+      <div className="overflow-hidden rounded-2xl border border-border bg-card/50 backdrop-blur-xl shadow-xl shadow-black/5 dark:shadow-black/20">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-border px-6 py-5 bg-gradient-to-r from-card to-muted/20">
+          <div className="flex items-center gap-3">
+            <div className="relative flex h-3 w-3">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500" />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground">
+              Live Submission Feed
+            </h3>
           </div>
-          <h3 className="text-lg font-semibold text-foreground">
-            Live Submission Feed
-          </h3>
+          <span className="px-3 py-1 rounded-full bg-muted text-xs font-medium text-muted-foreground">
+            {submissions.length > 0 ? `${submissions.length} total` : "No data"}
+          </span>
         </div>
-        <span className="px-3 py-1 rounded-full bg-muted text-xs font-medium text-muted-foreground">
-          {submissions.length > 0 ? `${submissions.length} total` : "No data"}
-        </span>
+
+        {/* Table or Empty State */}
+        {submissions.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <div className="divide-y divide-border/50">
+            {submissions.slice(0, 15).map((submission, index) => (
+              <div
+                key={submission.id}
+                onClick={() => handleRowClick(submission)}
+                className="flex items-center justify-between px-6 py-5 cursor-pointer transition-all duration-200 hover:bg-muted/40 animate-fade-in"
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
+                {/* Form Name - Large, Semi-Bold */}
+                <span 
+                  className="text-lg font-semibold text-foreground tracking-tight hover:text-primary transition-colors"
+                  style={{ fontSize: "18px" }}
+                >
+                  {submission.formName}
+                </span>
+
+                {/* Timestamp - Smaller, Grey */}
+                <span className="text-sm text-muted-foreground font-medium">
+                  {format(new Date(submission.timestamp), "dd MMM")}
+                  <span className="mx-2 text-border">|</span>
+                  {format(new Date(submission.timestamp), "HH:mm")}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Table or Empty State */}
-      {submissions.length === 0 ? (
-        <EmptyState />
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-border bg-muted/30">
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Form ID
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Form Name
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Recipient
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Status
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Timestamp
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {submissions.slice(0, 15).map((submission, index) => (
-                <tr
-                  key={submission.id}
-                  className="transition-all duration-300 hover:bg-muted/50 animate-fade-in"
-                  style={{ animationDelay: `${index * 50}ms` }}
-                >
-                  <td className="whitespace-nowrap px-6 py-4">
-                    <code className="rounded-lg bg-primary/10 px-2.5 py-1 font-mono text-xs text-primary border border-primary/20">
-                      {submission.formId}
-                    </code>
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4">
-                    <span className="font-medium text-sm text-foreground">
-                      {submission.formName}
-                    </span>
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4">
-                    <span className="text-sm text-muted-foreground">
-                      {submission.recipient}
-                    </span>
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4">
-                    <StatusBadge status={submission.status} />
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4">
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {format(new Date(submission.timestamp), "MMM dd, HH:mm:ss")}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+      {/* Premium Modal */}
+      <SubmissionModal 
+        submission={selectedSubmission} 
+        open={modalOpen} 
+        onClose={handleCloseModal} 
+      />
+    </>
   );
 }
