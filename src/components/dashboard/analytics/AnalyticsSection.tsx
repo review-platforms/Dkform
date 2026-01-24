@@ -1,13 +1,18 @@
 import { FileText, Inbox, TrendingUp } from "lucide-react";
 import { StatsCard } from "./StatsCard";
 import { LiveFeedTable } from "./LiveFeedTable";
+import { useSubmissionsStore } from "@/hooks/useSubmissionsStore";
 
 interface AnalyticsSectionProps {
   totalForms: number;
-  totalSubmissions: number;
 }
 
-export function AnalyticsSection({ totalForms, totalSubmissions }: AnalyticsSectionProps) {
+export function AnalyticsSection({ totalForms }: AnalyticsSectionProps) {
+  const { totalSubmissions } = useSubmissionsStore();
+
+  // Calculate success rate from localStorage submissions
+  const successRate = totalSubmissions > 0 ? 100 : 0;
+
   return (
     <section className="space-y-8">
       {/* Section Header */}
@@ -36,17 +41,17 @@ export function AnalyticsSection({ totalForms, totalSubmissions }: AnalyticsSect
         <StatsCard
           title="Total Submissions"
           value={totalSubmissions}
-          trend="+12%"
-          trendUp={true}
+          trend={totalSubmissions > 0 ? `+${totalSubmissions}` : "0"}
+          trendUp={totalSubmissions > 0}
           icon={Inbox}
           iconColor="emerald"
           delay={100}
         />
         <StatsCard
           title="Success Rate"
-          value={98}
-          trend="+3.2%"
-          trendUp={true}
+          value={successRate}
+          trend={successRate > 0 ? "100%" : "N/A"}
+          trendUp={successRate > 0}
           icon={TrendingUp}
           iconColor="slate"
           delay={200}

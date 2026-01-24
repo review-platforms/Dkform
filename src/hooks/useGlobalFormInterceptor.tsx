@@ -1,5 +1,8 @@
 import { useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
+import { notifySubmissionChange, LocalSubmission } from "./useSubmissionsStore";
+
+const STORAGE_KEY = "formvault_submissions";
 
 /**
  * Global Form Interceptor Hook
@@ -40,6 +43,32 @@ export function useGlobalFormInterceptor() {
       }
       
       return null;
+    };
+
+    const saveSubmissionToLocalStorage = (
+      formId: string,
+      formData: Record<string, string>,
+      recipient: string
+    ) => {
+      const newSubmission: LocalSubmission = {
+        id: `sub_${Math.random().toString(36).substring(2, 9)}`,
+        formId: formId.substring(0, 8),
+        formName: formData.formName || formData.name || "Unknown Form",
+        recipient: recipient || formData.email || "N/A",
+        status: "success",
+        timestamp: new Date().toISOString(),
+        data: formData,
+      };
+
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        const existing: LocalSubmission[] = stored ? JSON.parse(stored) : [];
+        const updated = [newSubmission, ...existing];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        notifySubmissionChange();
+      } catch (error) {
+        console.error("Failed to save submission to localStorage:", error);
+      }
     };
 
     const handleFormSubmit = async (event: SubmitEvent) => {
@@ -91,6 +120,10 @@ export function useGlobalFormInterceptor() {
         const result = await response.json();
         
         if (response.ok && result.success) {
+          // Save to localStorage and notify listeners
+          const recipient = data.recipient || data.email || data.to || "N/A";
+          saveSubmissionToLocalStorage(formId, data, recipient);
+          
           toast({
             title: "Success!",
             description: "Your form has been submitted successfully.",
