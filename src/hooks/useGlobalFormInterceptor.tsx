@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
 import { notifySubmissionChange, LocalSubmission } from "./useSubmissionsStore";
+import { CheckCircle } from "lucide-react";
+import React from "react";
 
 const STORAGE_KEY = "formvault_submissions";
 
@@ -124,9 +126,10 @@ export function useGlobalFormInterceptor() {
           const recipient = data.recipient || data.email || data.to || "N/A";
           saveSubmissionToLocalStorage(formId, data, recipient);
           
+          // Show success toast with premium styling
           toast({
-            title: "Success!",
-            description: "Your form has been submitted successfully.",
+            title: "✨ Submission Received!",
+            description: "Your form has been delivered successfully and added to the live feed.",
           });
           form.reset();
         } else {
