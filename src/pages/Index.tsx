@@ -61,7 +61,6 @@ const Index = () => {
               {/* Premium Analytics Section */}
               <AnalyticsSection 
                 totalForms={forms.length} 
-                totalSubmissions={submissions.length} 
               />
               
               {/* Existing Submissions Table */}
