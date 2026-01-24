@@ -1,8 +1,8 @@
 import { format } from "date-fns";
-import { useSubmissionsStore, LocalSubmission } from "@/hooks/useSubmissionsStore";
+import { GlobalSubmission } from "@/hooks/useGlobalSubmissions";
 import { Inbox, Sparkles } from "lucide-react";
 
-function StatusBadge({ status }: { status: LocalSubmission["status"] }) {
+function StatusBadge({ status }: { status: GlobalSubmission["status"] }) {
   const colors = {
     success: {
       ping: "bg-emerald-400",
@@ -59,8 +59,11 @@ function EmptyState() {
   );
 }
 
-export function LiveFeedTable() {
-  const { submissions } = useSubmissionsStore();
+interface LiveFeedTableProps {
+  submissions: GlobalSubmission[];
+}
+
+export function LiveFeedTable({ submissions }: LiveFeedTableProps) {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card/50 backdrop-blur-xl shadow-xl shadow-black/5 dark:shadow-black/20">
