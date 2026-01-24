@@ -1,16 +1,16 @@
 import { FileText, Inbox, TrendingUp } from "lucide-react";
 import { StatsCard } from "./StatsCard";
 import { LiveFeedTable } from "./LiveFeedTable";
-import { useSubmissionsStore } from "@/hooks/useSubmissionsStore";
+import { useGlobalSubmissions } from "@/hooks/useGlobalSubmissions";
 
 interface AnalyticsSectionProps {
   totalForms: number;
 }
 
 export function AnalyticsSection({ totalForms }: AnalyticsSectionProps) {
-  const { totalSubmissions } = useSubmissionsStore();
+  const { submissions, totalSubmissions } = useGlobalSubmissions();
 
-  // Calculate success rate from localStorage submissions
+  // Calculate success rate from database submissions
   const successRate = totalSubmissions > 0 ? 100 : 0;
 
   return (
@@ -18,10 +18,10 @@ export function AnalyticsSection({ totalForms }: AnalyticsSectionProps) {
       {/* Section Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-2xl font-bold text-foreground">
             Dashboard Analytics
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             Real-time overview of your form performance
           </p>
         </div>
@@ -59,7 +59,7 @@ export function AnalyticsSection({ totalForms }: AnalyticsSectionProps) {
       </div>
 
       {/* Live Feed Table */}
-      <LiveFeedTable />
+      <LiveFeedTable submissions={submissions} />
     </section>
   );
 }

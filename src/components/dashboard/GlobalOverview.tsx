@@ -1,14 +1,14 @@
 import { FileText, Inbox, TrendingUp, Zap } from "lucide-react";
 import { StatsCard } from "./analytics/StatsCard";
 import { LiveFeedTable } from "./analytics/LiveFeedTable";
-import { useSubmissionsStore } from "@/hooks/useSubmissionsStore";
+import { useGlobalSubmissions } from "@/hooks/useGlobalSubmissions";
 
 interface GlobalOverviewProps {
   totalForms: number;
 }
 
 export function GlobalOverview({ totalForms }: GlobalOverviewProps) {
-  const { totalSubmissions } = useSubmissionsStore();
+  const { submissions, totalSubmissions } = useGlobalSubmissions();
 
   // Calculate success rate
   const successRate = totalSubmissions > 0 ? 100 : 0;
@@ -75,7 +75,7 @@ export function GlobalOverview({ totalForms }: GlobalOverviewProps) {
         </div>
 
         {/* Live Feed Table */}
-        <LiveFeedTable />
+        <LiveFeedTable submissions={submissions} />
       </div>
     </div>
   );
