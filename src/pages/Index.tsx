@@ -4,6 +4,7 @@ import { FormHeader } from "@/components/dashboard/FormHeader";
 import { SubmissionsTable } from "@/components/dashboard/SubmissionsTable";
 import { CreateFormDialog } from "@/components/dashboard/CreateFormDialog";
 import { EmptyState } from "@/components/dashboard/EmptyState";
+import { AnalyticsSection } from "@/components/dashboard/analytics/AnalyticsSection";
 import { useForms } from "@/hooks/useForms";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Loader2 } from "lucide-react";
@@ -56,7 +57,14 @@ const Index = () => {
               onEditForm={() => setEditDialogOpen(true)}
               onDeleteForm={() => setDeleteDialogOpen(true)}
             />
-            <div className="flex-1 overflow-auto p-6">
+            <div className="flex-1 overflow-auto p-6 space-y-10">
+              {/* Premium Analytics Section */}
+              <AnalyticsSection 
+                totalForms={forms.length} 
+                totalSubmissions={submissions.length} 
+              />
+              
+              {/* Existing Submissions Table */}
               <SubmissionsTable
                 submissions={submissions}
                 onDeleteSubmission={deleteSubmission}
