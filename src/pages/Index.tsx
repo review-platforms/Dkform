@@ -4,6 +4,7 @@ import { FormHeader } from "@/components/dashboard/FormHeader";
 import { SubmissionsTable } from "@/components/dashboard/SubmissionsTable";
 import { CreateFormDialog } from "@/components/dashboard/CreateFormDialog";
 import { EmptyState } from "@/components/dashboard/EmptyState";
+import { GlobalOverview } from "@/components/dashboard/GlobalOverview";
 import { AnalyticsSection } from "@/components/dashboard/analytics/AnalyticsSection";
 import { useForms } from "@/hooks/useForms";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -46,8 +47,9 @@ const Index = () => {
       />
 
       <main className="flex-1 flex flex-col overflow-hidden">
-        {forms.length === 0 ? (
-          <EmptyState onCreateForm={() => setCreateDialogOpen(true)} />
+        {/* Global Overview - shown when no form is selected */}
+        {selectedFormId === null ? (
+          <GlobalOverview totalForms={forms.length} />
         ) : selectedForm ? (
           <>
             <FormHeader

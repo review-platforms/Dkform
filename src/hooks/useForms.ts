@@ -24,6 +24,7 @@ interface Submission {
 export function useForms() {
   const [forms, setForms] = useState<Form[]>([]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
+  // Default to null - no auto-select, shows Global Overview
   const [selectedFormId, setSelectedFormId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -40,9 +41,7 @@ export function useForms() {
     }
 
     setForms(data || []);
-    if (data && data.length > 0 && !selectedFormId) {
-      setSelectedFormId(data[0].id);
-    }
+    // Removed auto-select - keep selectedFormId as null for Global Overview
   };
 
   const fetchSubmissions = async (formId: string) => {
