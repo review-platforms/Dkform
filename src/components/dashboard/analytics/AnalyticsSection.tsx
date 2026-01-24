@@ -1,0 +1,60 @@
+import { FileText, Inbox, TrendingUp } from "lucide-react";
+import { StatsCard } from "./StatsCard";
+import { LiveFeedTable } from "./LiveFeedTable";
+
+interface AnalyticsSectionProps {
+  totalForms: number;
+  totalSubmissions: number;
+}
+
+export function AnalyticsSection({ totalForms, totalSubmissions }: AnalyticsSectionProps) {
+  return (
+    <section className="space-y-8">
+      {/* Section Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+            Dashboard Analytics
+          </h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Real-time overview of your form performance
+          </p>
+        </div>
+      </div>
+
+      {/* Stats Cards Grid */}
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <StatsCard
+          title="Total Forms"
+          value={totalForms}
+          trend="+2"
+          trendUp={true}
+          icon={FileText}
+          iconColor="indigo"
+          delay={0}
+        />
+        <StatsCard
+          title="Total Submissions"
+          value={totalSubmissions}
+          trend="+12%"
+          trendUp={true}
+          icon={Inbox}
+          iconColor="emerald"
+          delay={100}
+        />
+        <StatsCard
+          title="Success Rate"
+          value={98}
+          trend="+3.2%"
+          trendUp={true}
+          icon={TrendingUp}
+          iconColor="slate"
+          delay={200}
+        />
+      </div>
+
+      {/* Live Feed Table */}
+      <LiveFeedTable />
+    </section>
+  );
+}
