@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { format } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { GlobalSubmission } from "@/hooks/useGlobalSubmissions";
 import { Inbox, Sparkles } from "lucide-react";
 import {
@@ -59,7 +59,7 @@ function SubmissionModal({ submission, open, onClose }: SubmissionModalProps) {
             className="text-muted-foreground mt-1"
             style={{ fontSize: "14px" }}
           >
-            {format(new Date(submission.timestamp), "dd MMM")} | {format(new Date(submission.timestamp), "HH:mm")}
+            {formatDistanceToNow(new Date(submission.timestamp), { addSuffix: true })}
           </p>
         </DialogHeader>
 
@@ -118,58 +118,54 @@ export function LiveFeedTable({ submissions }: LiveFeedTableProps) {
 
   return (
     <>
-      <div className="overflow-hidden rounded-2xl border border-border bg-card/50 backdrop-blur-xl shadow-lg">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-border px-6 py-5 bg-card">
-          <div className="flex items-center gap-3">
-            <div className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
-            </div>
-            <h3 
-              className="font-semibold text-foreground"
-              style={{ fontSize: "16px", fontFamily: "'Inter', 'Public Sans', sans-serif" }}
-            >
-              Live Submission Feed
-            </h3>
+      <div className="overflow-hidden rounded-2xl border border-border bg-card/60 backdrop-blur-xl shadow-lg">
+        {/* Minimal Header */}
+        <div className="flex items-center gap-3 px-6 py-4 bg-card/80">
+          <div className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
           </div>
-          <span className="text-xs font-medium text-muted-foreground">
-            {submissions.length > 0 ? `${submissions.length} submissions` : "No data yet"}
+          <span 
+            className="font-semibold text-foreground"
+            style={{ fontSize: "15px", fontFamily: "'Inter', 'Public Sans', sans-serif" }}
+          >
+            Live Feed
           </span>
+          {submissions.length > 0 && (
+            <span className="text-xs text-muted-foreground ml-auto">
+              {submissions.length} total
+            </span>
+          )}
         </div>
 
-        {/* Rows or Empty State */}
+        {/* Feed or Empty State */}
         {submissions.length === 0 ? (
           <EmptyState />
         ) : (
-          <div>
+          <div className="px-2">
             {submissions.slice(0, 15).map((submission, index) => (
               <div
                 key={submission.id}
                 onClick={() => handleRowClick(submission)}
-                className="flex items-center px-6 py-6 cursor-pointer transition-colors duration-150 hover:bg-muted/30 animate-fade-in border-b border-border/40 last:border-b-0"
+                className="flex items-baseline px-4 py-5 mx-0 cursor-pointer rounded-xl transition-colors duration-150 hover:bg-muted/40 animate-fade-in"
                 style={{ animationDelay: `${index * 40}ms` }}
               >
-                {/* Form Name + Timestamp grouped together */}
-                <div className="flex items-baseline gap-3">
-                  <span 
-                    className="font-bold text-foreground tracking-tight"
-                    style={{ 
-                      fontSize: "22px", 
-                      fontFamily: "'Inter', 'Public Sans', sans-serif",
-                    }}
-                  >
-                    {submission.formName}
-                  </span>
-                  <span 
-                    className="font-medium text-muted-foreground"
-                    style={{ fontSize: "16px" }}
-                  >
-                    {format(new Date(submission.timestamp), "dd MMM")}
-                    <span className="mx-1.5 opacity-50">|</span>
-                    {format(new Date(submission.timestamp), "HH:mm")}
-                  </span>
-                </div>
+                {/* Form Name + Relative Time grouped together with 15px gap */}
+                <span 
+                  className="font-bold text-foreground tracking-tight"
+                  style={{ 
+                    fontSize: "22px", 
+                    fontFamily: "'Inter', 'Public Sans', sans-serif",
+                  }}
+                >
+                  {submission.formName}
+                </span>
+                <span 
+                  className="font-medium text-muted-foreground"
+                  style={{ fontSize: "16px", marginLeft: "15px" }}
+                >
+                  {formatDistanceToNow(new Date(submission.timestamp), { addSuffix: true })}
+                </span>
               </div>
             ))}
           </div>
