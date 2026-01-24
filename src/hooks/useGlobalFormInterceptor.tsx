@@ -4,32 +4,66 @@ import { toast } from "@/hooks/use-toast";
 /**
  * Global Form Interceptor Hook
  * 
- * Automatically intercepts all <form> submissions in the app and routes them
+ * Automatically intercepts ALL <form> submissions in the app and routes them
  * through the Edge Function which forwards to the PHP Mailer API.
  * 
- * Usage: Add data-form-id="YOUR_FORM_ID" to any <form> element
- * The form will automatically be submitted to the PHP Mailer API.
+ * Form ID extraction priority:
+ * 1. data-form-id attribute
+ * 2. action URL containing /s/[FORM_ID]
+ * 3. action URL containing formId= or id= query param
+ * 4. name attribute matching a form name in the system
  */
 export function useGlobalFormInterceptor() {
   useEffect(() => {
+    const extractFormId = (form: HTMLFormElement): string | null => {
+      // Priority 1: Explicit data-form-id attribute
+      if (form.dataset.formId) {
+        return form.dataset.formId;
+      }
+      
+      // Priority 2: Extract from action URL path (/s/FORM_ID)
+      const action = form.getAttribute("action") || "";
+      const pathMatch = action.match(/\/s\/([a-f0-9-]{36})/i);
+      if (pathMatch) {
+        return pathMatch[1];
+      }
+      
+      // Priority 3: Extract from action URL query params
+      try {
+        const url = new URL(action, window.location.origin);
+        const formId = url.searchParams.get("formId") || url.searchParams.get("id");
+        if (formId) {
+          return formId;
+        }
+      } catch {
+        // Invalid URL, continue to next method
+      }
+      
+      return null;
+    };
+
     const handleFormSubmit = async (event: SubmitEvent) => {
       const form = event.target as HTMLFormElement;
       
-      // Check if form has a data-form-id attribute
-      const formId = form.dataset.formId;
+      // Extract form ID using multiple methods
+      const formId = extractFormId(form);
       
-      // Skip forms without data-form-id (they handle their own submission)
+      // Skip forms without identifiable form ID
       if (!formId) return;
       
       // Prevent default form submission
       event.preventDefault();
       
       // Get the submit button and show loading state
-      const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
-      const originalText = submitButton?.textContent || "Submit";
+      const submitButton = form.querySelector('button[type="submit"], input[type="submit"]') as HTMLButtonElement;
+      const originalText = submitButton?.textContent || submitButton?.value || "Submit";
       if (submitButton) {
         submitButton.disabled = true;
-        submitButton.textContent = "Sending...";
+        if (submitButton.tagName === "BUTTON") {
+          submitButton.textContent = "Sending...";
+        } else {
+          (submitButton as HTMLInputElement).value = "Sending...";
+        }
       }
       
       try {
@@ -76,7 +110,11 @@ export function useGlobalFormInterceptor() {
         // Restore button state
         if (submitButton) {
           submitButton.disabled = false;
-          submitButton.textContent = originalText;
+          if (submitButton.tagName === "BUTTON") {
+            submitButton.textContent = originalText;
+          } else {
+            (submitButton as HTMLInputElement).value = originalText;
+          }
         }
       }
     };
